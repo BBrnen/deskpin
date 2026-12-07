@@ -16,7 +16,7 @@ Deskpin splits privileged state ownership from desktop rendering across two nati
 ## Win32 Desktop-Layer Behavior (`crates/ui/src/win.rs`)
 
 - Strips standard frame/caption styles (`WS_CAPTION | WS_BORDER | WS_DLGFRAME | WS_THICKFRAME | WS_SYSMENU | WS_MINIMIZEBOX | WS_MAXIMIZEBOX`), applies `WS_POPUP | WS_EX_TOOLWINDOW`, handles `WM_NCCALCSIZE`, `WM_NCPAINT`, `WM_NCACTIVATE`, and guards `WM_STYLECHANGING` so clicking a container never flashes a classic Win32 titlebar.
-- Sets `GWLP_HWNDPARENT` (owner, not `SetParent`) to the live `SHELLDLL_DefView` host (`Progman` / desktop `WorkerW`) and listens for `EVENT_SYSTEM_FOREGROUND`, `EVENT_SYSTEM_MINIMIZESTART`, and `TaskbarCreated` so containers stay visible across `Win+D` and `explorer.exe` restarts while remaining behind normal windows.
+- Keeps containers ownerless (`GW_OWNER == 0`, no cross-process `GWLP_HWNDPARENT` attachment to `explorer.exe`) to avoid cross-process input-queue deadlocks. Desktop Z-order and `Win+D` survival are driven by out-of-context `SetWinEventHook` hooks (`EVENT_SYSTEM_FOREGROUND`, `EVENT_SYSTEM_MINIMIZESTART`, `EVENT_SYSTEM_MINIMIZEEND`) and `TaskbarCreated`, coalesced into a non-blocking `PostMessageW` pass that applies `SetWindowPos(..., SWP_ASYNCWINDOWPOS)`.
 - Registers global `Ctrl+Shift+Alt+D` via `RegisterHotKey`.
 
 ## Icon Normalization (`crates/common/src/icon_norm.rs`)
