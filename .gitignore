@@ -1,0 +1,12 @@
+/target/
+/for manual windows testing/
+/previews/
+/data/
+/logs/
+clean-rust-builds.bat
+*.log
+*.err
+*.tmp
+Thumbs.db
+.DS_Store
+.vscode/
